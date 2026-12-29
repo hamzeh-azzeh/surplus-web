@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Donation partner | Zad</title>
+  <meta name="description" content="Accept or refuse surplus food after a safety check, and record each delivery.">
+  <meta name="theme-color" content="#0b2c25">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/alexandria-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link id="bootstrap-css" rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/vendor/icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    /* Set the saved language before the page is drawn */
+    try { if (localStorage.getItem("surplus-lang") === "ar") { document.documentElement.lang = "ar"; document.documentElement.dir = "rtl"; document.getElementById("bootstrap-css").href = "assets/vendor/bootstrap/bootstrap.rtl.min.css"; } } catch (e) {}
+  </script>
+</head>
+<body class="tool">
+  <a class="skip" href="#main" data-t="skip">Skip to content</a>
+  <header class="toolbar">
+    <div class="container-xl d-flex flex-wrap align-items-center gap-2 gap-md-4">
+      <a class="brand" href="index.html"><svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="11"/><path d="M32 18v14l10 6" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-brand>Zad</span></a>
+      <nav class="d-flex order-3 order-md-0 toolnav" aria-label="Main">
+        <a class="nav-link" href="index.html" data-t="navHome">Home</a>
+        <a class="nav-link" href="dashboard.html" data-t="navShop">Shop dashboard</a>
+        <a class="nav-link active" href="partner.html" aria-current=page data-t="navPartner">Donation partner</a>
+      </nav>
+      <button class="btn btn-link lang ms-auto" type="button" data-lang lang="ar">العربية</button>
+    </div>
+  </header>
+  <div class="demo-bar"><div class="container-xl d-flex flex-wrap align-items-center gap-2">
+    <i class="bi bi-info-circle" aria-hidden="true"></i>
+    <span data-t="demoBar">Demo with sample data, saved only in this browser.</span>
+    <button class="btn btn-link p-0" type="button" data-reset data-t="reset">Reset demo</button>
+  </div></div>
+
+  <main id="main" class="container-xl">
+    <div class="tool-head">
+      <div><p class="where" data-t="pWhere">Sample partner organisation</p><h1 data-t="pTitle">Food offered to you</h1></div>
+      <p class="pill-note"><i class="bi bi-shield-check" aria-hidden="true"></i><span data-t="pLegal">Real donations start only after JFDA approval and a signed agreement.</span></p>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <section aria-labelledby="wait-h"><h2 id="wait-h" class="group-h"><span data-t="gOffered">Waiting for your answer</span> <span class="count" id="n-offered"></span></h2><div id="offered" class="stack-list"></div></section>
+        <section aria-labelledby="acc-h"><h2 id="acc-h" class="group-h"><span data-t="gAccepted">Accepted, to deliver</span> <span class="count" id="n-accepted"></span></h2><div id="accepted" class="stack-list"></div></section>
+        <section aria-labelledby="log-h"><h2 id="log-h" class="group-h" data-t="gLog">Record</h2><div id="log" class="panel log"></div></section>
+      </div>
+      <aside class="col-lg-4" aria-labelledby="need-h"><div class="panel sticky-lg-top need-panel">
+        <h2 id="need-h" data-t="needTitle">What you need</h2>
+        <p class="fine" data-t="needText">Post a request and see which open offers match it.</p>
+        <div id="needs"></div>
+        <form id="need-form" novalidate>
+          <div class="row g-2">
+            <div class="col-7"><label class="form-label" for="nd-cat" data-t="foodType">Food type</label><select class="form-select" id="nd-cat"></select></div>
+            <div class="col-5"><label class="form-label" for="nd-qty" data-t="portions">Boxes</label><input class="form-control" id="nd-qty" type="number" min="1" max="500" value="10" required></div>
+            <div class="col-12"><label class="form-label" for="nd-place" data-t="needPlace">For whom or where</label><input class="form-control" id="nd-place" required maxlength="80"><div class="invalid-feedback" data-t="ePlace">Enter a place or group.</div></div>
+          </div>
+          <button class="btn btn-green w-100 mt-3" type="submit" data-t="needBtn">Post request</button>
+        </form>
+      </div></aside>
+    </div>
+  </main>
+
+  <div class="modal fade" id="act-modal" tabindex="-1" aria-labelledby="act-title"><div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="act-form" novalidate></form></div></div>
+
+  <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/partner.js"></script>
+</body>
+</html>

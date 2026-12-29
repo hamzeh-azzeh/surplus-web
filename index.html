@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zad: fresh surplus food from shops near you in Jordan</title>
+  <meta name="description" content="Reserve tonight's unsold food from bakeries, kitchens and markets in Jordan at a lower price. Shops waste less, and what is left goes to an approved donation partner.">
+  <meta name="theme-color" content="#0b2c25">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Good food shouldn't end at closing time">
+  <meta property="og:description" content="Reserve tonight's surplus at a lower price, donate what is left, and help shops make less of it tomorrow.">
+  <!-- BEFORE LAUNCH: put your real domain in front, e.g. https://your-domain/assets/img/share.png -->
+  <meta property="og:image" content="assets/img/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/alexandria-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link id="bootstrap-css" rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/vendor/icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    /* Set the saved language before the page is drawn */
+    try { if (localStorage.getItem("surplus-lang") === "ar") { document.documentElement.lang = "ar"; document.documentElement.dir = "rtl"; document.getElementById("bootstrap-css").href = "assets/vendor/bootstrap/bootstrap.rtl.min.css"; } } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main" data-t="skip">Skip to content</a>
+
+  <!-- ============ Navigation ============ -->
+  <header class="sitenav navbar navbar-expand-lg sticky-top" data-bs-theme="dark">
+    <div class="container-xl">
+      <a class="brand" href="index.html"><svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="11"/><path d="M32 18v14l10 6" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-brand>Zad</span></a>
+      <button class="btn btn-link lang order-lg-3" type="button" data-lang lang="ar">العربية</button>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Menu" data-ta="aria-label:menu"><i class="bi bi-list" aria-hidden="true"></i></button>
+      <nav class="collapse navbar-collapse order-lg-2" id="menu" aria-label="Main">
+        <div class="navbar-nav ms-auto">
+          <a class="nav-link" href="#boxes" data-t="navBoxes">Tonight’s boxes</a>
+          <a class="nav-link" href="#shops" data-t="navShops">For shops</a>
+          <a class="nav-link" href="#donations" data-t="navDonations">Donations</a>
+          <a class="nav-link" href="#evidence" data-t="navEvidence">Evidence</a>
+          <a class="nav-link" href="#questions" data-t="navQuestions">Questions</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ Hero: the shop window visitors can play through ============ -->
+    <section class="hero">
+      <div class="container-xl">
+        <div class="row align-items-center g-4 g-lg-5">
+          <div class="col-lg-5 hero-copy">
+            <h1 data-t="heroTitle">Good food shouldn’t end at closing time</h1>
+            <p class="lead" data-t="heroText">Reserve what nearby shops haven’t sold tonight at a lower price. What’s left can go to an approved donation partner, and the shop learns to make less of it tomorrow.</p>
+            <div class="d-flex flex-wrap gap-3">
+              <a class="btn btn-lime btn-lg" href="#boxes" data-t="findBox">Find a box</a>
+              <a class="btn btn-ghost btn-lg" href="#shops" data-t="haveShop">I run a shop</a>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <figure class="window">
+              <div id="storefront"></div>
+              <figcaption>
+                <div class="d-flex align-items-center gap-3">
+                  <button class="play" id="play" type="button" aria-label="Play the evening"><i class="bi bi-play-fill" aria-hidden="true"></i></button>
+                  <input class="form-range" id="evening" type="range" min="0" max="9" step="1" value="0" aria-label="Time of the evening" data-ta="aria-label:eveningLabel">
+                </div>
+                <p id="window-note"></p>
+                <dl class="tally" id="tally"></dl>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Tonight's boxes ============ -->
+    <section class="band" id="boxes">
+      <div class="container-xl">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+          <div>
+            <h2 data-t="boxesTitle">Tonight’s boxes</h2>
+            <p class="sub mb-0" data-t="boxesText">Pick one, reserve it, and pay cash when you collect. Sample shops, so you can try the whole flow.</p>
+          </div>
+          <button class="btn btn-outline-green" type="button" data-bs-toggle="offcanvas" data-bs-target="#pickups"><i class="bi bi-qr-code" aria-hidden="true"></i> <span data-t="myPickups">My pickups</span> <span class="count" id="pickup-count">0</span></button>
+        </div>
+        <form class="filters" id="filters" role="search">
+          <div class="chips" id="cats" role="group" aria-label="Food type" data-ta="aria-label:foodType"></div>
+          <div class="filter-fields">
+            <label class="search"><i class="bi bi-search" aria-hidden="true"></i><span class="visually-hidden" data-t="search">Search shop or area</span>
+              <input class="form-control" id="q" type="search" placeholder="Search shop or area" data-ta="placeholder:search" autocomplete="off"></label>
+            <label><span class="visually-hidden" data-t="sort">Sort</span>
+              <select class="form-select" id="sort">
+                <option value="time" data-t="sortTime">Closing soonest</option>
+                <option value="near" data-t="sortNear">Nearest first</option>
+                <option value="price" data-t="sortPrice">Lowest price</option>
+              </select></label>
+          </div>
+        </form>
+        <p class="visually-hidden" id="result-count" aria-live="polite"></p>
+        <div class="offers" id="offers"></div>
+      </div>
+    </section>
+
+    <!-- ============ For shops: prevent first ============ -->
+    <section class="band shops" id="shops">
+      <div class="container-xl">
+        <div class="row gx-lg-5 gy-5 align-items-center">
+          <div class="col-lg-6">
+            <h2 data-t="shopsTitle">The best surplus box is the one you never had to fill</h2>
+            <p class="sub" data-t="shopsText">Selling leftovers helps tonight. Knowing why they were left helps every night after. The dashboard records what goes unsold by day and product, then turns it into a baking plan.</p>
+            <ul class="ticks">
+              <li data-t="shop1">List tonight’s surplus in three short steps</li>
+              <li data-t="shop2">Check each pickup with a code that works once</li>
+              <li data-t="shop3">Hand over what’s left with a safety record</li>
+              <li data-t="shop4">See which day and which product to cut back</li>
+            </ul>
+            <a class="btn btn-green btn-lg" href="dashboard.html" data-t="openDash">Open the shop dashboard</a>
+          </div>
+          <div class="col-lg-6">
+            <div class="plan-card">
+              <p class="plan-tip" data-t="planTip">Tip for Sunday</p>
+              <p class="plan-head" data-t="planHead">Bake about 15 fewer breads</p>
+              <div class="bars" id="mini-bars" role="img" aria-label="Unsold bread by day" data-ta="aria-label:miniLabel"></div>
+              <p class="fine mb-0" data-t="planNote">Sample bakery: average unsold breads per day over four weeks. The tip keeps a small buffer of four.</p>
+            </div>
+          </div>
+        </div>
+
+        <form class="calc" id="calc" aria-labelledby="calc-title">
+          <div class="calc-in">
+            <h3 id="calc-title" data-t="calcTitle">What is your surplus worth?</h3>
+            <label for="c-items"><span data-t="cItems">Items unsold per day</span><output for="c-items"></output></label>
+            <input class="form-range" id="c-items" type="range" min="5" max="200" step="5" value="40">
+            <label for="c-price"><span data-t="cPrice">Usual price per item</span><output for="c-price"></output></label>
+            <input class="form-range" id="c-price" type="range" min="0.25" max="6" step="0.25" value="0.75">
+            <label for="c-share"><span data-t="cShare">Share you manage to sell as surplus</span><output for="c-share"></output></label>
+            <input class="form-range" id="c-share" type="range" min="10" max="100" step="5" value="50">
+            <label for="c-off"><span data-t="cOff">Discount you give</span><output for="c-off"></output></label>
+            <input class="form-range" id="c-off" type="range" min="20" max="80" step="5" value="60">
+          </div>
+          <div class="calc-out" aria-live="polite">
+            <p data-t="outBack">Back in the till each month</p>
+            <p class="big" id="out-back"></p>
+            <dl>
+              <div><dt data-t="outLost">Full-price value left unsold</dt><dd id="out-lost"></dd></div>
+              <div><dt data-t="outItems">Items eaten instead of binned</dt><dd id="out-items"></dd></div>
+            </dl>
+            <p class="fine mb-0" data-t="calcNote">Your own numbers over 26 working days, before commission. Commission will be set after shop interviews.</p>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ Donations ============ -->
+    <section class="band" id="donations">
+      <div class="container-xl">
+        <div class="row gx-lg-5 gy-5">
+          <div class="col-lg-5">
+            <h2 data-t="donTitle">Every donated box has a paper trail</h2>
+            <p class="sub" data-t="donText">Food nobody reserved is offered to a donation partner, who can say no. Each hand-over is recorded from the shop shelf to the person who signs for it.</p>
+            <a class="btn btn-green btn-lg" href="partner.html" data-t="openPartner">See the partner screen</a>
+            <p class="legal"><i class="bi bi-shield-check" aria-hidden="true"></i><span data-t="legal">In Jordan, distributing donated food needs prior approval from the Jordan Food and Drug Administration. No real food moves through this platform until that approval and a signed partner agreement are in place.</span></p>
+          </div>
+          <div class="col-lg-7">
+            <ol class="trail">
+              <li><h3 data-t="tr1">Shop confirms</h3><p data-t="tr1t">Preparation time, storage, allergens and a safety checklist. A listing can’t be published without them.</p></li>
+              <li><h3 data-t="tr2">Partner checks</h3><p data-t="tr2t">They see the same record, inspect the food, then accept it or refuse it with a reason.</p></li>
+              <li><h3 data-t="tr3">Delivery is recorded</h3><p data-t="tr3t">Where it went, how much, and the initials of the person who received it.</p></li>
+              <li><h3 data-t="tr4">Time runs out safely</h3><p data-t="tr4t">Listings close on their own at the deadline. Expired food can’t be reserved or accepted.</p></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Evidence ============ -->
+    <section class="band evidence" id="evidence">
+      <div class="container-xl">
+        <h2 data-t="evTitle">Jordan throws away food it can hardly spare the water to grow</h2>
+        <div class="ev-main">
+          <p class="ev-big"><bdi>595,000</bdi> <span data-t="evTons">tonnes of major food products lost or wasted every year</span></p>
+          <div class="ev-side">
+            <p><b><bdi data-t="evJd">JD 613 million</bdi></b><span data-t="evJdT">value of that food</span></p>
+            <p><b><bdi data-t="evWater">200.4 million m³</bdi></b><span data-t="evWaterT">water used to produce it</span></p>
+          </div>
+        </div>
+        <div class="row gx-lg-5 gy-5">
+          <div class="col-lg-6">
+            <h3 data-t="hotelTitle">Where hotels lose food</h3>
+            <div class="hbars">
+              <div><span data-t="hServe">Serving</span><i style="--w:44.4%"></i><b>44.4%</b></div>
+              <div><span data-t="hPrep">Preparation</span><i style="--w:37.3%"></i><b>37.3%</b></div>
+              <div><span data-t="hPre">Before preparation</span><i style="--w:18.3%"></i><b>18.3%</b></div>
+            </div>
+            <p class="fine" data-t="hotelNote">3,739 tonnes in 2024, hotels only.</p>
+          </div>
+          <div class="col-lg-6">
+            <h3 data-t="whyTitle">Why boxes alone won’t fix it</h3>
+            <p data-t="whyText">In a national study of 896 restaurants, the largest share of the 12,291 tonnes wasted was lost while food was being prepared. That can’t be sold in a surprise bag. It has to be prevented, which is why the baking plan comes first here.</p>
+            <p class="mb-0" data-t="homeText">At home, the average person in Jordan wastes about 81.3 kg a year.</p>
+          </div>
+        </div>
+        <p class="sources"><span data-t="sources">Sources:</span>
+          <a href="https://foresight4food.net/wp-content/uploads/2025/02/FoSTr-Brief-2024-Food-loss-and-waste-Jordan.pdf" rel="noopener" target="_blank" data-t="src1">Foresight4Food policy brief, 2024 (national totals)</a>
+          <a href="https://www.petra.gov.jo/Include/InnerPage.jsp?ID=334608&amp;lang=ar&amp;name=news" rel="noopener" target="_blank" data-t="src2">Petra, Department of Statistics studies, 15 Dec 2025 (hotels, restaurants, homes)</a></p>
+      </div>
+    </section>
+
+    <!-- ============ Difference ============ -->
+    <section class="band" id="difference">
+      <div class="container-xl">
+        <h2 data-t="difTitle">Surplus-bag apps already work in Amman. We start earlier.</h2>
+        <p class="sub" data-t="difText">They sell what is left. This project adds the two steps around that sale. Both will be tested with shops in the pilot.</p>
+        <div class="stages">
+          <article><h3 data-t="st1">Before: prevent</h3><p data-t="st1t">Weekly surplus records show each shop what to make less of. Forecasting follows once there is enough data.</p></article>
+          <article><h3 data-t="st2">Tonight: sell</h3><p data-t="st2t">Boxes with a pickup window, a freshness passport and a one-time code. Cash at the counter.</p></article>
+          <article><h3 data-t="st3">After: donate</h3><p data-t="st3t">Unsold food follows an approved route with checks, a yes or no from the partner, and proof of delivery.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Team: hidden until CONFIG.team is filled ============ -->
+    <section class="band pt-0" id="team" hidden>
+      <div class="container-xl">
+        <h2 data-t="teamTitle">The team</h2>
+        <div class="team" id="team-list"></div>
+      </div>
+    </section>
+
+    <!-- ============ Questions ============ -->
+    <section class="band questions" id="questions">
+      <div class="container-xl">
+        <div class="row g-4 g-lg-5">
+          <div class="col-lg-4"><h2 data-t="qTitle">Fair questions</h2></div>
+          <div class="col-lg-8"><div class="accordion accordion-flush" id="faq"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Join ============ -->
+    <section class="join" id="join">
+      <div class="container-xl">
+        <div class="row gx-lg-5 gy-5 align-items-center">
+          <div class="col-lg-5">
+            <h2 data-t="joinTitle">Help shape the first neighbourhood</h2>
+            <p data-t="joinText">We want to hear from shops, buyers and donation partners before launch. Tell us who you are and we’ll contact you about the pilot.</p>
+          </div>
+          <div class="col-lg-7">
+            <form id="join-form" class="join-form" novalidate>
+              <fieldset class="roles"><legend data-t="iAm">I am a</legend>
+                <input class="btn-check" type="radio" name="role" id="r-buyer" value="buyer" checked><label class="btn" for="r-buyer" data-t="rBuyer">Buyer</label>
+                <input class="btn-check" type="radio" name="role" id="r-shop" value="shop"><label class="btn" for="r-shop" data-t="rShop">Shop</label>
+                <input class="btn-check" type="radio" name="role" id="r-partner" value="partner"><label class="btn" for="r-partner" data-t="rPartner">Charity</label>
+              </fieldset>
+              <div class="row g-3">
+                <div class="col-sm-6"><label class="form-label" for="j-name" data-t="fName">Name</label><input class="form-control" id="j-name" name="name" autocomplete="name" required maxlength="80"><div class="invalid-feedback" data-t="eName">Enter your name.</div></div>
+                <div class="col-sm-6"><label class="form-label" for="j-area" data-t="fArea">Area or city</label><input class="form-control" id="j-area" name="area" autocomplete="address-level2" required maxlength="80"><div class="invalid-feedback" data-t="eArea">Enter your area, for example Jabal Amman.</div></div>
+                <div class="col-12"><label class="form-label" for="j-email" data-t="fEmail">Email</label><input class="form-control" id="j-email" name="email" type="email" autocomplete="email" required maxlength="120"><div class="invalid-feedback" data-t="eEmail">Enter an email like name@example.com.</div></div>
+                <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="j-ok" name="consent" required><label class="form-check-label" for="j-ok" data-t="fOk">You may contact me about the pilot. My details are used for nothing else.</label><div class="invalid-feedback" data-t="eOk">Tick the box so we can contact you.</div></div></div>
+              </div>
+              <button class="btn btn-lime btn-lg mt-3" type="submit" data-t="joinBtn">Join the pilot list</button>
+              <p class="form-note" id="join-note" role="status"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container-xl">
+      <div class="d-flex flex-wrap justify-content-between gap-4">
+        <div>
+          <a class="brand" href="index.html"><svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="11"/><path d="M32 18v14l10 6" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-brand>Zad</span></a>
+          <p data-t="footText">A student venture from Jordan, supporting UN Sustainable Development Goal 12: responsible consumption and production.</p>
+          <a id="contact-mail" hidden></a>
+        </div>
+        <nav aria-label="Footer">
+          <a href="#boxes" data-t="navBoxes">Tonight’s boxes</a>
+          <a href="dashboard.html" data-t="navShop">Shop dashboard</a>
+          <a href="partner.html" data-t="navPartner">Donation partner</a>
+          <a href="#evidence" data-t="navEvidence">Evidence</a>
+        </nav>
+      </div>
+      <p class="demo-line"><span data-t="demoLine">Shops, offers and orders on this site are sample data saved only in your browser.</span> <button class="btn btn-link p-0" type="button" data-reset data-t="reset">Reset demo</button></p>
+    </div>
+  </footer>
+
+  <!-- ============ Offer details ============ -->
+  <div class="modal fade" id="offer-modal" tabindex="-1" aria-labelledby="offer-title"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content" id="offer-body"></div></div></div>
+
+  <!-- ============ My pickups ============ -->
+  <aside class="offcanvas offcanvas-end" id="pickups" tabindex="-1" aria-labelledby="pickups-title">
+    <div class="offcanvas-header"><h2 class="h4 mb-0" id="pickups-title" data-t="myPickups">My pickups</h2><button class="btn-close" type="button" data-bs-dismiss="offcanvas" aria-label="Close" data-ta="aria-label:close"></button></div>
+    <div class="offcanvas-body" id="pickup-list"></div>
+  </aside>
+
+  <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="assets/vendor/qrcode/qrcode.js"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/storefront.js"></script>
+  <script src="assets/js/home.js"></script>
+</body>
+</html>
