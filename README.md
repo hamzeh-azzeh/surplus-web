@@ -3,7 +3,7 @@
 HTML, Bootstrap 5.3, CSS and plain JavaScript. No build step. English and Arabic (right to left).
 
 ## Run it
-Open `index.html`, or use VS Code "Live Server". To run a small server: `python3 -m http.server 8000`, then open http://localhost:8000
+In VS Code: File > Open Folder > `surplus-web`, install the recommended **Live Server** extension, then right-click `index.html` > Open with Live Server. The page reloads each time you save. To run a small server: `python3 -m http.server 8000`, then open http://localhost:8000
 
 ## Pages
 | File | What it is |

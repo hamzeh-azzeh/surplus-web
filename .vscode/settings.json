@@ -1,0 +1,7 @@
+{
+  "liveServer.settings.port": 5500,
+  "liveServer.settings.root": "/",
+  "files.autoSave": "onFocusChange",
+  "editor.wordWrap": "on",
+  "search.exclude": { "assets/vendor": true }
+}
