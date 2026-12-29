@@ -1,7 +1,6 @@
 /* Shop dashboard: listings, pickup codes, surplus history, new offer form. */
 (() => {
   const { $, $$, esc, pick, t } = UI;
-  const SHOP = "bakery"; // will come from the login once there is a backend
   const ALLERGENS = ["wheat", "milk", "eggs", "nuts", "sesame", "soy", "fish"];
   const BUFFER = 4;      // items a shop keeps so shelves are not empty at closing
   let product = "bread", step = 1, addCat = "bread", stats;
@@ -10,7 +9,10 @@
 
   /* ---------- Tonight ---------- */
   async function drawTonight() {
-    const list = await API.getShopOffers(SHOP);
+    const u = API.me(); if (u?.role !== "shop") return;
+    $("#shop-name").textContent = pick(u.org) + UI.sep() + pick(u.area);
+    $("#week-example").hidden = u.shopId === "bakery"; $("#try-line").hidden = u.shopId !== "bakery";
+    const list = await API.getShopOffers(u.shopId);
     const listed = list.reduce((s, o) => s + o.total, 0), given = list.reduce((s, o) => s + (o.donated || 0), 0);
     const left = list.reduce((s, o) => s + o.qty, 0), collected = list.reduce((s, o) => s + o.collected, 0);
     const taken = listed - left - given;
@@ -38,7 +40,7 @@
     const code = $("#code").value.replace(/\D/g, ""), box = $("#verify-result");
     try {
       if (code.length !== 6) throw { code: "short" };
-      const r = await API.verifyPickup(code, SHOP);
+      const r = await API.verifyPickup(code);
       box.className = "result ok";
       box.innerHTML = `<i class="bi bi-check-circle-fill" aria-hidden="true"></i><div><b>${t("okTitle")}</b><p>${t("okText", { title: esc(pick(r.offer.title)), price: UI.jd(r.offer.price) })}</p></div>`;
       $("#code").value = "";
@@ -97,7 +99,7 @@
     if ($$("#checks input").some(i => !i.checked)) { $("#check-error").textContent = t("eChecks"); return; }
     const now = Date.now(), min = +$("#a-close").value;
     await API.createOffer({
-      shopId: SHOP, shop: { en: "Sample Bakery", ar: "مخبز تجريبي" }, area: { en: "Jabal Amman", ar: "جبل عمّان" }, km: 0.6,
+      km: 0.6, // the server will work out the distance from the shop address
       cat: addCat, title: $("#a-title").value.trim(), qty: +$("#a-qty").value, price: +$("#a-price").value, was: +$("#a-was").value,
       madeAt: now - $("#a-made").value * 3600000, startsAt: now, endsAt: now + min * 60000, windowMin: min,
       storage: $("#a-store").value, allergens: ALLERGENS.filter(a => picked.has(a))
@@ -122,6 +124,7 @@
   });
   $("#checks").addEventListener("change", () => { $("#check-error").textContent = ""; });
   window.addEventListener("datachange", drawTonight);
+  window.addEventListener("authchange", drawTonight);
   window.addEventListener("langchange", () => { drawTonight(); drawWeek(); drawForm(); $("#verify-result").className = ""; $("#verify-result").innerHTML = ""; });
   setInterval(() => { if (!document.hidden) drawTonight(); }, 30000);
 })();

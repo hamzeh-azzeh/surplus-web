@@ -28,6 +28,7 @@
         <a class="nav-link" href="partner.html" data-t="navPartner">Donation partner</a>
       </nav>
       <button class="btn btn-link lang ms-auto" type="button" data-lang lang="ar">العربية</button>
+      <div data-user></div>
     </div>
   </header>
   <div class="demo-bar"><div class="container-xl d-flex flex-wrap align-items-center gap-2">
@@ -37,8 +38,9 @@
   </div></div>
 
   <main id="main" class="container-xl">
+    <div data-gate="shop" hidden>
     <div class="tool-head">
-      <div><p class="where" data-t="dWhere">Sample Bakery, Jabal Amman</p><h1 data-t="dTitle">Tonight at the shop</h1></div>
+      <div><p class="where" id="shop-name"></p><h1 data-t="dTitle">Tonight at the shop</h1></div>
       <button class="btn btn-green btn-lg" type="button" data-bs-toggle="modal" data-bs-target="#add-modal"><i class="bi bi-plus-lg" aria-hidden="true"></i> <span data-t="addBtn">Add tonight’s surplus</span></button>
     </div>
 
@@ -57,13 +59,13 @@
           <input class="form-control code-input" id="code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000" dir="ltr">
           <button class="btn btn-green w-100 mt-3" type="submit" data-t="verBtn">Check code</button>
           <div id="verify-result" role="status"></div>
-          <p class="fine mb-0 mt-3"><span data-t="verTry">Sample order to try:</span> <button class="btn btn-link p-0 fine" type="button" id="try-code"><bdi>482 160</bdi></button></p>
+          <p class="fine mb-0 mt-3" id="try-line"><span data-t="verTry">Sample order to try:</span> <button class="btn btn-link p-0 fine" type="button" id="try-code"><bdi>482 160</bdi></button></p>
         </form>
       </div></section>
 
       <section class="col-12" aria-labelledby="week-h"><div class="panel">
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
-          <div><h2 id="week-h" class="mb-1" data-t="weekTitle">What was left, day by day</h2><p class="fine mb-0" data-t="weekText">Average unsold items over the last four weeks (sample data)</p></div>
+          <div><h2 id="week-h" class="mb-1" data-t="weekTitle">What was left, day by day</h2><p class="fine mb-0" data-t="weekText">Average unsold items over the last four weeks (sample data)</p><p class="fine mb-0" id="week-example" data-t="weekExample" hidden>Example from the sample bakery, shown until your shop has its own records.</p></div>
           <div class="d-flex flex-wrap gap-2">
             <div class="chips" id="products" role="group" aria-label="Product" data-ta="aria-label:product"></div>
             <button class="btn btn-outline-green" type="button" id="csv"><i class="bi bi-download" aria-hidden="true"></i> <span data-t="csv">Download CSV</span></button>
@@ -75,6 +77,7 @@
         </div>
         <div class="table-responsive mt-4"><table class="table plan-table mb-0" id="plan"></table></div>
       </div></section>
+    </div>
     </div>
   </main>
 
@@ -113,7 +116,9 @@
   <script src="assets/js/config.js"></script>
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/store.js"></script>
+  <script src="assets/js/auth.js"></script>
   <script src="assets/js/ui.js"></script>
+  <script src="assets/js/account-ui.js"></script>
   <script src="assets/js/dashboard.js"></script>
 </body>
 </html>

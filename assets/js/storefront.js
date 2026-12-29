@@ -28,13 +28,28 @@
   const lit = houses.map(([x, y, w, h, n], i) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${i % 2 ? "#1b5547" : "#174b3f"}"/><rect x="${x + 8}" y="${y - 12}" width="16" height="12" fill="#1b5547"/>` +
     [0, 1, 2, 3].map(r => `<rect x="${x + 12 + (r * n % 2) * 24}" y="${y + 24 + r * 46}" width="13" height="20" rx="1" fill="${(r + i) % 3 ? "#0f3b31" : "#ffd98a"}"/>`).join("")).join("");
 
-  host.innerHTML = `<svg viewBox="0 0 700 520" role="img" aria-labelledby="sf-title"><title id="sf-title"></title>
+  // People come to the window, take a box and leave. in/out are steps of the evening.
+  const person = ({ coat, shade, skin, hair, scarf, small }) => `<g transform="scale(${small ? 0.74 : 1})"><ellipse cy="2" rx="27" ry="5" fill="#051a15" opacity=".5"/>
+    <path d="M-12-50h11l-1 48h-9zM2-50h11l-2 48H3z" fill="#22312c"/><path d="M-13-6h13v7h-17q0-5 4-7zM2-6h12q4 2 4 7H2z" fill="#0c1512"/>
+    <path d="M-23-46q-2-52 9-64Q0-119 14-110q11 12 9 64Q0-39-23-46z" fill="${coat}"/><path d="M4-114q6 0 10 4 11 12 9 64-6 2-12 3 4-40-7-71z" fill="${shade}"/>
+    ${scarf ? `<path d="M-19-104q-2-46 19-46t19 46q-19 13-38 0z" fill="${scarf}"/><ellipse cy="-129" rx="11" ry="13" fill="${skin}"/>` : `<rect x="-6" y="-118" width="12" height="12" fill="${skin}"/><ellipse cy="-130" rx="14" ry="16" fill="${skin}"/><path d="M-15-130q-2-20 15-20t15 20q-5-10-15-10t-15 10z" fill="${hair}"/>`}
+    <g class="carry"><path d="M-16-22h34v-22h-34z" transform="translate(0 -26)" fill="#c9995f"/><path d="M-16-70l4-7h26l4 7z" fill="#dcb27c"/><rect x="-6" y="-64" width="14" height="9" rx="2" fill="#c6ef57"/><path d="M-20-88q-4 20 6 28M20-88q4 20-4 28" stroke="${coat}" stroke-width="9" stroke-linecap="round" fill="none"/></g></g>`;
+  const people = [
+    { in: 1, out: 3, x: 190, from: -60, to: 780, coat: "#b34517", shade: "#8c330e", skin: "#c98f63", scarf: "#f0d9ab" },
+    { in: 2, out: 5, x: 470, from: 780, to: -60, coat: "#e9b949", shade: "#c99527", skin: "#a86f45", hair: "#2a1a12" },
+    { in: 2, out: 5, x: 415, from: 760, to: -90, coat: "#d8432b", shade: "#ad2f1c", skin: "#a86f45", hair: "#2a1a12", small: 1 },
+    { in: 4, out: 6, x: 285, from: -60, to: 780, coat: "#7fb5a4", shade: "#5b9382", skin: "#d9a679", hair: "#5b5148" }
+  ];
+  const van = `<g class="walker" data-w="van"><ellipse cx="0" cy="2" rx="120" ry="7" fill="#051a15" opacity=".5"/><path d="M-112-14v-76q0-8 8-8H36v84z" fill="#f7fbe9"/><path d="M36-80h34q8 0 13 8l18 28q3 5 3 10v20H36z" fill="#c6ef57"/><path d="M48-70h20q5 0 8 5l12 21H48z" fill="#1b5547"/><path d="M-112-30H104v16H-112z" fill="#12463a"/><path d="M-38-40q-20-14-20-26 0-9 9-9 8 0 11 8 3-8 11-8 9 0 9 9 0 12-20 26z" fill="#b34517"/><path d="M98-34h7v9h-7z" fill="#ffe9b8"/>${[-66, 62].map(x => `<circle cx="${x}" cy="-12" r="17" fill="#0c1512"/><circle cx="${x}" cy="-12" r="7" fill="#9fb3a8"/>`).join("")}</g>`;
+  const stars = [[24, 120], [60, 22], [132, 14], [240, 24], [330, 12], [470, 20], [585, 14], [650, 40], [684, 84], [640, 92], [12, 26]];
+
+  host.innerHTML = `<svg viewBox="0 0 700 560" role="img" aria-labelledby="sf-title"><title id="sf-title"></title>
     <defs>${symbols}
       <linearGradient id="glow" x2="0" y2="1"><stop stop-color="#ffe9b8"/><stop offset="1" stop-color="#f6be68"/></linearGradient>
       <linearGradient id="pool" x2="0" y2="1"><stop stop-color="#f6be68" stop-opacity=".55"/><stop offset="1" stop-color="#f6be68" stop-opacity="0"/></linearGradient>
       <clipPath id="room"><rect x="106" y="156" width="488" height="268" rx="4"/></clipPath></defs>
-    <circle class="moon" cx="36" cy="58" r="20" fill="#f4efd9"/>${lit}
-    <rect y="470" width="700" height="50" fill="#0a251f"/><path d="M90 470h520l70 50H20z" fill="url(#pool)"/>
+    ${stars.map(([x, y], i) => `<circle class="star" style="animation-delay:${i * .4}s" cx="${x}" cy="${y}" r="${1.4 + i % 3 * .6}" fill="#f4efd9"/>`).join("")}<path d="M44 40a22 22 0 1 0 14 34 18 18 0 0 1-14-34z" fill="#f4efd9"/>${lit}
+    <rect y="470" width="700" height="90" fill="#0a251f"/><path d="M90 470h520l84 90H6z" fill="url(#pool)"/>
     <rect x="80" y="40" width="540" height="432" fill="#e7dcc2"/><path d="M80 40h540v10H80z" fill="#f5eedb"/>
     <path d="M80 92h26M80 230h18M80 300h24M80 372h16M602 210h18M596 292h24M604 364h16M80 440h26" stroke="#cdbf9f" stroke-width="3"/>
     <rect x="106" y="58" width="488" height="52" rx="4" fill="#12463a"/>
@@ -47,8 +62,11 @@
     <path d="M106 156h120L106 330z" fill="#fff" opacity=".13"/>
     <path d="M86 112h528l16 34H70z" fill="#c6ef57"/>${[0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M${123.7 + i * 75.4} 112h37.7l${(i * 2 + 2 - 7) * 1.14 + 1} 34h-40z" fill="#f7fbe9"/>`).join("")}
     ${[...Array(14).keys()].map(i => `<path d="M${70 + i * 40} 146h40v6a20 12 0 0 1-40 0z" fill="${i % 2 ? "#f7fbe9" : "#c6ef57"}"/>`).join("")}
-    <rect x="90" y="432" width="520" height="12" rx="2" fill="#f5eedb"/><rect x="106" y="444" width="488" height="28" fill="#d8caa9"/></svg>`;
+    <rect x="90" y="432" width="520" height="12" rx="2" fill="#f5eedb"/><rect x="106" y="444" width="488" height="28" fill="#d8caa9"/>
+    <g fill="#a8501f"><path d="M92 478h34l-5 34h-24z"/><path d="M574 478h34l-5 34h-24z"/></g><g fill="#3a7d3f"><ellipse cx="100" cy="462" rx="13" ry="20"/><ellipse cx="117" cy="456" rx="12" ry="24"/><ellipse cx="582" cy="456" rx="12" ry="24"/><ellipse cx="599" cy="462" rx="13" ry="20"/></g>
+    ${van}${people.map((p, i) => `<g class="walker" data-w="${i}">${person(p)}</g>`).join("")}</svg>`;
 
+  const walkers = UI.$$(".walker", host);
   const items = UI.$$(".item", host), foods = ["ring", "loaf", "flat", "roll"];
 
   function draw() {
@@ -62,6 +80,12 @@
         el.setAttribute("href", ref);
         if (!first) { el.classList.remove("pop"); void el.getBoundingClientRect(); el.classList.add("pop"); }
       }
+    });
+    walkers.forEach(g => {
+      const w = g.dataset.w === "van" ? { in: 7, out: 8, x: 350, from: 860, to: -170 } : people[g.dataset.w];
+      const away = n < w.in ? w.from : w.to, here = n >= w.in && n < w.out;
+      g.style.transform = `translate(${s.tomorrow ? w.from : here ? w.x : away}px, 546px)`;
+      g.classList.toggle("has-box", n > w.in); g.classList.toggle("reset", !!s.tomorrow || n === 0);
     });
     const [h, m] = s.time.split(":").map(Number);
     UI.$("#hour", host).setAttribute("transform", `rotate(${(h % 12) * 30 + m / 2})`);

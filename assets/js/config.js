@@ -7,7 +7,6 @@ window.CONFIG = {
   brand: { en: "Zad", ar: "زاد" },
 
   contactEmail: "",          // shown in the footer when filled in
-  formEndpoint: "",          // URL that receives the sign-up form as JSON (POST)
 
   // Impact assumptions. Weigh real boxes, then update.
   kgPerBox: 1,               // assumption

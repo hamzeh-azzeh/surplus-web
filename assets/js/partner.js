@@ -21,6 +21,8 @@
   const none = (icon, k) => `<div class="empty"><i class="bi bi-${icon}" aria-hidden="true"></i><h3>${t(k + "Title")}</h3><p>${t(k + "Text")}</p></div>`;
 
   async function draw() {
+    const u = API.me(); if (u?.role !== "partner") return;
+    $("#partner-name").textContent = pick(u.org) + UI.sep() + pick(u.area);
     list = await API.getDonations();
     const by = s => list.filter(d => d.status === s), offered = by("offered").sort((a, b) => a.useBy - b.useBy), accepted = by("accepted");
     $("#n-offered").textContent = offered.length; $("#n-accepted").textContent = accepted.length;
@@ -71,6 +73,7 @@
     if (b.dataset.unneed) API.deleteNeed(b.dataset.unneed);
   });
   window.addEventListener("datachange", draw);
+  window.addEventListener("authchange", draw);
   window.addEventListener("langchange", () => {
     const keep = $("#nd-cat").value; $("#nd-cat").innerHTML = CATS.map(c => `<option value="${c}">${t("c_" + c)}</option>`).join(""); if (keep) $("#nd-cat").value = keep;
     draw();

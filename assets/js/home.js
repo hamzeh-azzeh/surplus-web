@@ -1,7 +1,7 @@
 /* Home page: offers, reservations, calculator, questions, sign-up. */
 (() => {
   const { $, $$, esc, pick, t } = UI;
-  const CATS = ["all", "bread", "meal", "produce", "sweets"];
+  const CATS = ["all", "favs", "bread", "meal", "produce", "sweets"];
   let cat = "all", openId = null;
   const modal = new bootstrap.Modal("#offer-modal");
   const drawer = bootstrap.Offcanvas.getOrCreateInstance("#pickups");
@@ -13,17 +13,20 @@
     return `<div class="clock ${urgent ? "urgent" : ""}"><i style="--w:${pct}%"></i><span>${t("closesIn", { time: UI.left(o.endsAt) })}</span></div>`;
   };
 
+  const heart = (o, favs) => { const on = favs.includes(o.shopId); return `<button class="heart ${on ? "on" : ""}" type="button" data-fav="${esc(o.shopId)}" aria-pressed="${on}" aria-label="${esc(t("favShop", { shop: pick(o.shop) }))}"><i class="bi bi-heart${on ? "-fill" : ""}" aria-hidden="true"></i></button>`; };
+
   async function drawOffers() {
-    const all = await API.getOffers();
-    $("#cats").innerHTML = CATS.map(c => `<button type="button" class="chip" data-cat="${c}" aria-pressed="${c === cat}">${t("c_" + c)}</button>`).join("");
+    const all = await API.getOffers(), favs = API.me()?.favs || [];
+    if (cat === "favs" && !favs.length) cat = "all";
+    $("#cats").innerHTML = CATS.filter(c => c !== "favs" || favs.length).map(c => `<button type="button" class="chip" data-cat="${c}" aria-pressed="${c === cat}">${t("c_" + c)}</button>`).join("");
     const q = $("#q").value.trim().toLowerCase(), sort = $("#sort").value;
-    const list = all.filter(o => (cat === "all" || o.cat === cat) &&
+    const list = all.filter(o => (cat === "all" || (cat === "favs" ? favs.includes(o.shopId) : o.cat === cat)) &&
       (!q || [o.shop, o.area, o.title].flatMap(v => typeof v === "string" ? [v] : Object.values(v)).join(" ").toLowerCase().includes(q)))
       .sort((a, b) => (a.qty < 1) - (b.qty < 1) || (sort === "near" ? a.km - b.km : sort === "price" ? a.price - b.price : a.endsAt - b.endsAt));
     $("#result-count").textContent = t("results", { n: list.length });
     $("#offers").innerHTML = list.map(o => `
       <article class="offer ${o.qty < 1 ? "gone" : ""}">
-        <div class="art">${UI.art(o.art || o.cat)}<span class="tag ${o.qty < 1 ? "" : "lime"}">${o.qty < 1 ? t("soldOut") : t("nLeft", { n: o.qty })}</span></div>
+        <div class="art">${UI.art(o.art || o.cat)}<span class="tag ${o.qty < 1 ? "" : "lime"}">${o.qty < 1 ? t("soldOut") : t("nLeft", { n: o.qty })}</span>${heart(o, favs)}</div>
         <div class="offer-text">
           <h3><button type="button" class="stretched-link" data-offer="${esc(o.id)}">${esc(pick(o.title))}</button></h3>
           <p>${esc(pick(o.shop))}${UI.sep()}${esc(pick(o.area))} · <bdi>${t("km", { n: o.km })}</bdi></p>
@@ -97,7 +100,7 @@
           live ? `${qrSvg(r.code)}<p class="code"><bdi>${spaced(r.code)}</bdi></p><p class="fine text-center">${t("showCode", { time: UI.time(r.offer.endsAt), price: UI.jd(r.offer.price) })}</p>${clock(r.offer)}` : `<p class="tag">${t("s_" + r.status)}</p>`}
           ${live ? `<div class="d-grid gap-2 mt-3">${r.gift ? "" : `<a class="btn btn-green" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(pick(r.offer.area) + ", Amman, Jordan")}">${t("directions")}</a>`}<button type="button" class="btn btn-outline-green" data-cancel="${esc(r.id)}">${t(r.gift ? "cancelGift" : "cancelRes")}</button></div>` : ""}
         </article>`;
-      }).join("") || `<div class="empty"><i class="bi bi-qr-code" aria-hidden="true"></i><h3>${t("noPickTitle")}</h3><p>${t("noPickText")}</p></div>`);
+      }).join("") || `<div class="empty"><i class="bi bi-qr-code" aria-hidden="true"></i><h3>${t("noPickTitle")}</h3><p>${t(API.me() ? "noPickText" : "pickSignIn")}</p>${API.me() ? "" : `<button class="btn btn-green" type="button" data-auth="login">${t("signIn")}</button>`}</div>`);
   }
 
   /* ---------- Shop preview and calculator ---------- */
@@ -122,26 +125,14 @@
     const open = $("#faq .show")?.id;
     $("#faq").innerHTML = [1, 2, 3, 4, 5, 6].map(i => `<div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button ${open === "f" + i ? "" : "collapsed"}" type="button" data-bs-toggle="collapse" data-bs-target="#f${i}" aria-expanded="${open === "f" + i}" aria-controls="f${i}">${t("q" + i)}</button></h3><div id="f${i}" class="accordion-collapse collapse ${open === "f" + i ? "show" : ""}" data-bs-parent="#faq"><div class="accordion-body">${t("a" + i)}</div></div></div>`).join("");
   }
+  function drawJoin() {
+    $("#why-shelf").innerHTML = UI.shelf([{ cat: "bread" }, { cat: "produce" }, { cat: "meal" }, { cat: "sweets" }, { cat: "meal", art: "sandwich" }, { cat: "bread" }, { cat: "produce" }], 12);
+    $$("[data-signed-out]").forEach(el => { el.hidden = !!API.me(); }); $$("[data-signed-in]").forEach(el => { el.hidden = !API.me(); });
+  }
   function drawTeam() {
     $("#team").hidden = !CONFIG.team.length;
     $("#team-list").innerHTML = CONFIG.team.map(m => `<article><h3>${esc(m.name)}</h3><p class="where">${esc(pick(m.role))}${m.ceo ? ` · ${t("ceo")}` : ""}</p><p>${esc(pick(m.work))}</p></article>`).join("");
   }
-
-  /* ---------- Sign-up ---------- */
-  $("#join-form").addEventListener("submit", async e => {
-    e.preventDefault();
-    const f = e.target, note = $("#join-note");
-    f.classList.add("was-validated"); note.textContent = "";
-    if (!f.checkValidity()) { $(":invalid:not(fieldset)", f).focus(); return; }
-    if (!CONFIG.formEndpoint) { note.textContent = t("joinDemo"); return; } // no backend yet: say so
-    const btn = $("[type=submit]", f); btn.disabled = true;
-    try {
-      const r = await fetch(CONFIG.formEndpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(f))) });
-      if (!r.ok) throw new Error(r.status);
-      f.reset(); f.classList.remove("was-validated"); note.textContent = t("joinOk");
-    } catch (err) { note.textContent = t("joinFail"); }
-    btn.disabled = false;
-  });
 
   /* ---------- Events ---------- */
   document.addEventListener("click", async e => {
@@ -149,8 +140,9 @@
     const d = b.dataset;
     if (d.cat) { cat = d.cat; await drawOffers(); $(`[data-cat="${cat}"]`).focus(); }
     if (d.offer) showOffer(d.offer);
-    if (d.reserve) { b.disabled = true; reserve(d.reserve, false); }
-    if (d.gift) { b.disabled = true; reserve(d.gift, true); }
+    if (d.reserve) UI.requireLogin(() => reserve(d.reserve, false), "whyReserve");
+    if (d.gift) UI.requireLogin(() => reserve(d.gift, true), "whyGift");
+    if (d.fav) UI.requireLogin(async () => { const on = await API.toggleFavourite(d.fav); UI.toast(t(on ? "favOn" : "favOff"), on ? "heart-fill" : "heart"); $(`[data-fav="${CSS.escape(d.fav)}"]`)?.focus(); }, "whyFav");
     if (d.share) share(d.share);
     if (d.cancel) API.cancelOrder(d.cancel).then(() => UI.toast(t("cancelled"), "x-circle")).catch(() => UI.toast(t("err_closed"), "exclamation-circle"));
     if (b.id === "clear") { cat = "all"; $("#q").value = ""; drawOffers(); }
@@ -164,7 +156,8 @@
 
   const live = () => { drawOffers(); drawPickups(); };
   window.addEventListener("datachange", live);
-  window.addEventListener("langchange", () => { live(); drawMini(); drawCalc(); drawFaq(); drawTeam(); if (openId) showOffer(openId); });
+  window.addEventListener("authchange", () => { live(); drawJoin(); });
+  window.addEventListener("langchange", () => { live(); drawMini(); drawCalc(); drawFaq(); drawTeam(); drawJoin(); if (openId) showOffer(openId); });
   setInterval(() => { if (!document.hidden) live(); }, 30000);
 
   const fromLink = () => { if (location.hash.startsWith("#offer-")) showOffer(location.hash.slice(7)); };

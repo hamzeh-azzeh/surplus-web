@@ -12,6 +12,10 @@
   <!-- BEFORE LAUNCH: put your real domain in front, e.g. https://your-domain/assets/img/share.png -->
   <meta property="og:image" content="assets/img/share.png">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/img/icon-192.png">
+  <!-- Questions and answers for search engines -->
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How is this different from surplus-bag apps?", "acceptedAnswer": {"@type": "Answer", "text": "Those apps help shops sell what is left. This one also shows the shop why it was left and what to make less of, and records what happens to food that nobody buys. Both ideas will be tested with shops before we claim they work."}}, {"@type": "Question", "name": "Is the food safe?", "acceptedAnswer": {"@type": "Answer", "text": "Every listing states when the food was prepared, how it was stored and which allergens it has. The shop must confirm a safety checklist first, and listings close on their own at the deadline."}}, {"@type": "Question", "name": "Who is responsible if someone gets sick?", "acceptedAnswer": {"@type": "Answer", "text": "The record shows who prepared, checked and handed over each box. Legal responsibility will be set out in the shop and partner agreements, with legal advice, before any real food is sold or moved."}}, {"@type": "Question", "name": "Will discounts hurt a shop’s normal sales?", "acceptedAnswer": {"@type": "Answer", "text": "Shops choose how many boxes to list, at what price, and when pickup opens. Listing only near closing keeps full-price hours separate. We’ll measure this in the pilot."}}, {"@type": "Question", "name": "What happens if a buyer doesn’t show up?", "acceptedAnswer": {"@type": "Answer", "text": "The reservation expires when pickup closes. The shop can then offer its remaining food to the donation partner. We’ll track the no-show rate from the first day."}}, {"@type": "Question", "name": "How do I pay?", "acceptedAnswer": {"@type": "Answer", "text": "In cash at the counter when you collect. Online payment may come later through a licensed provider."}}]}</script>
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/alexandria-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link id="bootstrap-css" rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
@@ -30,6 +34,7 @@
     <div class="container-xl">
       <a class="brand" href="index.html"><svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="11"/><path d="M32 18v14l10 6" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-brand>Zad</span></a>
       <button class="btn btn-link lang order-lg-3" type="button" data-lang lang="ar">العربية</button>
+      <div class="order-lg-4" data-user></div>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Menu" data-ta="aria-label:menu"><i class="bi bi-list" aria-hidden="true"></i></button>
       <nav class="collapse navbar-collapse order-lg-2" id="menu" aria-label="Main">
         <div class="navbar-nav ms-auto">
@@ -73,13 +78,15 @@
       </div>
     </section>
 
+    <div class="awning" aria-hidden="true"></div>
+
     <!-- ============ Tonight's boxes ============ -->
     <section class="band" id="boxes">
       <div class="container-xl">
         <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
           <div>
             <h2 data-t="boxesTitle">Tonight’s boxes</h2>
-            <p class="sub mb-0" data-t="boxesText">Pick one, reserve it, and pay cash when you collect. Sample shops, so you can try the whole flow.</p>
+            <p class="sub mb-0" data-t="boxesText">Sign in, reserve a box, and pay cash when you collect. These are sample shops, so you can try the whole flow.</p>
           </div>
           <button class="btn btn-outline-green" type="button" data-bs-toggle="offcanvas" data-bs-target="#pickups"><i class="bi bi-qr-code" aria-hidden="true"></i> <span data-t="myPickups">My pickups</span> <span class="count" id="pickup-count">0</span></button>
         </div>
@@ -98,6 +105,26 @@
         </form>
         <p class="visually-hidden" id="result-count" aria-live="polite"></p>
         <div class="offers" id="offers"></div>
+      </div>
+    </section>
+
+    <!-- ============ Why have an account ============ -->
+    <section class="band why" id="account-why">
+      <div class="container-xl">
+        <div class="row gx-lg-5 gy-5 align-items-center">
+          <div class="col-lg-6"><div id="why-shelf"></div></div>
+          <div class="col-lg-6">
+            <h2 data-t="whyAccTitle">Every box you rescue goes on your shelf</h2>
+            <p class="sub" data-t="whyAccText">Your account keeps your pickup codes, counts what you’ve saved, and makes a picture you can share with friends.</p>
+            <ul class="ticks">
+              <li data-t="wa1">Follow a shop and see an alert when it lists a box</li>
+              <li data-t="wa2">See the money you saved and the waste you avoided</li>
+              <li data-t="wa3">Invite friends with your own link</li>
+            </ul>
+            <button class="btn btn-green btn-lg" type="button" data-auth="register" data-role="buyer" data-signed-out data-t="regBtn">Create account</button>
+            <a class="btn btn-green btn-lg" href="account.html" data-signed-in hidden data-t="myAccount">My account</a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -237,31 +264,15 @@
       </div>
     </section>
 
-    <!-- ============ Join ============ -->
+    <!-- ============ Create an account ============ -->
     <section class="join" id="join">
-      <div class="container-xl">
-        <div class="row gx-lg-5 gy-5 align-items-center">
-          <div class="col-lg-5">
-            <h2 data-t="joinTitle">Help shape the first neighbourhood</h2>
-            <p data-t="joinText">We want to hear from shops, buyers and donation partners before launch. Tell us who you are and we’ll contact you about the pilot.</p>
-          </div>
-          <div class="col-lg-7">
-            <form id="join-form" class="join-form" novalidate>
-              <fieldset class="roles"><legend data-t="iAm">I am a</legend>
-                <input class="btn-check" type="radio" name="role" id="r-buyer" value="buyer" checked><label class="btn" for="r-buyer" data-t="rBuyer">Buyer</label>
-                <input class="btn-check" type="radio" name="role" id="r-shop" value="shop"><label class="btn" for="r-shop" data-t="rShop">Shop</label>
-                <input class="btn-check" type="radio" name="role" id="r-partner" value="partner"><label class="btn" for="r-partner" data-t="rPartner">Charity</label>
-              </fieldset>
-              <div class="row g-3">
-                <div class="col-sm-6"><label class="form-label" for="j-name" data-t="fName">Name</label><input class="form-control" id="j-name" name="name" autocomplete="name" required maxlength="80"><div class="invalid-feedback" data-t="eName">Enter your name.</div></div>
-                <div class="col-sm-6"><label class="form-label" for="j-area" data-t="fArea">Area or city</label><input class="form-control" id="j-area" name="area" autocomplete="address-level2" required maxlength="80"><div class="invalid-feedback" data-t="eArea">Enter your area, for example Jabal Amman.</div></div>
-                <div class="col-12"><label class="form-label" for="j-email" data-t="fEmail">Email</label><input class="form-control" id="j-email" name="email" type="email" autocomplete="email" required maxlength="120"><div class="invalid-feedback" data-t="eEmail">Enter an email like name@example.com.</div></div>
-                <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="j-ok" name="consent" required><label class="form-check-label" for="j-ok" data-t="fOk">You may contact me about the pilot. My details are used for nothing else.</label><div class="invalid-feedback" data-t="eOk">Tick the box so we can contact you.</div></div></div>
-              </div>
-              <button class="btn btn-lime btn-lg mt-3" type="submit" data-t="joinBtn">Join the pilot list</button>
-              <p class="form-note" id="join-note" role="status"></p>
-            </form>
-          </div>
+      <div class="container-xl text-center">
+        <h2 data-t="joinTitle">Which side of the counter are you on?</h2>
+        <p class="mx-auto" data-t="joinText">Create a free account. Buyers can start right away. Shops and donation partners are checked first.</p>
+        <div class="doors">
+          <button type="button" data-auth="register" data-role="buyer"><i class="bi bi-bag-heart" aria-hidden="true"></i><b data-t="role_buyer">Buyer</b><span data-t="doorBuyer">Reserve boxes and follow favourite shops</span></button>
+          <button type="button" data-auth="register" data-role="shop"><i class="bi bi-shop" aria-hidden="true"></i><b data-t="role_shop">Shop</b><span data-t="doorShop">Sell tonight’s surplus and plan tomorrow</span></button>
+          <button type="button" data-auth="register" data-role="partner"><i class="bi bi-truck" aria-hidden="true"></i><b data-t="role_partner">Donation partner</b><span data-t="doorPartner">Receive food with a full safety record</span></button>
         </div>
       </div>
     </section>
@@ -300,7 +311,9 @@
   <script src="assets/js/config.js"></script>
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/store.js"></script>
+  <script src="assets/js/auth.js"></script>
   <script src="assets/js/ui.js"></script>
+  <script src="assets/js/account-ui.js"></script>
   <script src="assets/js/storefront.js"></script>
   <script src="assets/js/home.js"></script>
 </body>

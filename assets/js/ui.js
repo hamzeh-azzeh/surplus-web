@@ -18,6 +18,9 @@
     jd: n => UI.t("jd", { n: Number(n).toFixed(2) }),
     num: n => Math.round(n).toLocaleString("en-US"),
     time: ts => new Date(ts).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
+    page: name => (name === "home" ? "index" : name) + ".html",
+    // A shop shelf filled with boxes: used for impact, sign-in and locked pages
+    shelf: (boxes, slots) => `<div class="shelf" role="img" aria-label="${UI.t("shelfAlt", { n: boxes.length })}">${Array.from({ length: slots }, (_, i) => `<span>${boxes[i] ? UI.art(boxes[i].art || boxes[i].cat, true) : ""}</span>`).join("")}</div>`,
     sep: () => UI.lang === "ar" ? "، " : ", ",
     boxes(n) { // Arabic has separate forms for 1, 2, 3 to 10, and 11 or more
       const form = UI.lang === "ar" ? (n === 1 ? "1" : n === 2 ? "2" : n >= 3 && n <= 10 ? "Few" : "") : n === 1 ? "1" : "";
@@ -70,7 +73,7 @@
     },
 
     // Simple illustration of an open box for each food category
-    art(cat) {
+    art(cat, bare = false) {
       const ring = (x, y, r = 24) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="none" stroke="#a9652a" stroke-width="${r * .62}"/><circle r="${r}" fill="none" stroke="#d9943f" stroke-width="${r * .46}"/><g fill="#fff0cf">${[0, 50, 95, 150, 200, 250, 305].map((a, i) => `<ellipse cx="${(r + (i % 2 ? 3 : -3)) * Math.cos(a / 57.3)}" cy="${(r + (i % 2 ? 3 : -3)) * Math.sin(a / 57.3)}" rx="2.4" ry="1.4" transform-origin="center"/>`).join("")}</g></g>`;
       const ball = (x, y, r, c, d, stem = "") => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="${c}"/><path d="M${-r * .1} ${r}A${r} ${r} 0 0 0 ${r} ${-r * .1}A${r * 1.15} ${r * 1.15} 0 0 1 ${-r * .1} ${r}" fill="${d}"/><ellipse cx="${-r * .35}" cy="${-r * .42}" rx="${r * .2}" ry="${r * .12}" fill="#fff" opacity=".55" transform="rotate(-35)"/>${stem}</g>`;
       const loaf = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-46" y="-19" width="92" height="38" rx="19" fill="#a9652a"/><rect x="-46" y="-19" width="92" height="32" rx="16" fill="#dba04e"/><path d="M-22-14l10 20M-2-15l10 20M18-14l9 18" stroke="#fbe0a8" stroke-width="5" stroke-linecap="round"/></g>`;
@@ -83,7 +86,7 @@
       , sandwich: [[104, 78, -12], [160, 66, 6], [216, 78, 14]].map(([x, y, a]) => `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-34 24L0-34 34 24z" fill="#a9652a"/><path d="M-27 20L0-26 27 20z" fill="#f3d9a4"/><path d="M-30 2q8 9 15 0t15 0 15 0 15 0v9h-60z" fill="#5f9e3f"/><path d="M-31 10h62l3 7h-68z" fill="#d8432b"/><path d="M-34 17h68v8h-68z" fill="#e6bd78"/></g>`).join("") + ball(84, 98, 14, "#d8432b", "#a92d1b") + ball(240, 98, 14, "#d8432b", "#a92d1b")
       }[cat] || "";
       const bg = { bread: "#ead9b8", meal: "#f3cf8a", produce: "#cfe3b4", sweets: "#f0cfb8", sandwich: "#cfe3b4" }[cat];
-      return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="180" fill="${bg}"/><ellipse cx="172" cy="164" rx="124" ry="10" fill="#10231d" opacity=".16"/><path d="M62 74L36 54 62 44z M258 74l28-20-28-10z" fill="#a87a48"/><path d="M62 44h196v60H62z" fill="#7d5530"/>${inside}<path d="M56 98h208l-10 58q-1 8-9 8H75q-8 0-9-8z" fill="#c9995f"/><path d="M56 98h208l-2 11H58z" fill="#dcb27c"/><path d="M210 109h52l-8 47q-1 8-9 8h-27z" fill="#b08048" opacity=".55"/><rect x="92" y="122" width="46" height="26" rx="5" fill="#c6ef57"/><path d="M100 131h30M100 139h18" stroke="#12463a" stroke-width="4" stroke-linecap="round"/></svg>`;
+      return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${bare ? "" : `<rect width="320" height="180" fill="${bg}"/><ellipse cx="172" cy="164" rx="124" ry="10" fill="#10231d" opacity=".16"/>`}<path d="M62 74L36 54 62 44z M258 74l28-20-28-10z" fill="#a87a48"/><path d="M62 44h196v60H62z" fill="#7d5530"/>${inside}<path d="M56 98h208l-10 58q-1 8-9 8H75q-8 0-9-8z" fill="#c9995f"/><path d="M56 98h208l-2 11H58z" fill="#dcb27c"/><path d="M210 109h52l-8 47q-1 8-9 8h-27z" fill="#b08048" opacity=".55"/><rect x="92" y="122" width="46" height="26" rx="5" fill="#c6ef57"/><path d="M100 131h30M100 139h18" stroke="#12463a" stroke-width="4" stroke-linecap="round"/></svg>`;
     }
   };
 
