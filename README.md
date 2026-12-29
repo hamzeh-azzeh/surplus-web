@@ -61,7 +61,7 @@ Hidden until `team` in `config.js` has entries.
 
 ## Before going public
 - [ ] Choose the final name ("Zad" is a placeholder) and check it is free to use; update the page titles and `assets/img/share.png`
-- [ ] Put the real domain in `og:image` in `index.html`
+- [ ] If the address changes, update `og:image` and `og:url` in `index.html`
 - [ ] Move accounts to the backend, remove `samples()` and `sampleLogin()`, and add a privacy notice
 - [ ] Update the name in `manifest.webmanifest`
 - [ ] Do not name a donation partner without written agreement
